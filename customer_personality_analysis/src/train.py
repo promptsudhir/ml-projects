@@ -1,6 +1,7 @@
 from sklearn.model_selection import train_test_split
 from xgboost import XGBClassifier
 from sklearn.model_selection import GridSearchCV, StratifiedKFold
+import joblib
 
 def train_model(data):
     X = data.drop(columns = ['Response'])
@@ -49,6 +50,7 @@ def train_model(data):
     print("Best CV Score:", grid.best_score_)
 
     best_model = grid.best_estimator_
+    joblib.dump(best_model , "model/model_joblib")
 
     
     return best_model , X_test , y_test
