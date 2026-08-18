@@ -1,57 +1,90 @@
 from sklearn.model_selection import train_test_split
-from xgboost import XGBClassifier
-from sklearn.model_selection import GridSearchCV, StratifiedKFold
-import joblib
+from sklearn.pipeline import Pipeline
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import OneHotEncoder
+from sklearn.compose import ColumnTransformer
+from src.preprocess import preprocess_data
 
-def train_model(data):
-    X = data.drop(columns = ['Response'])
-    y = data['Response']
 
-    X_train , X_test , y_train , y_test = train_test_split(
-       X , y,
-       test_size= 0.3,
-       random_state = 42,
-       stratify = y
+X, y = preprocess_data()
+print("X:", type(X), X.shape)
+print("y:", type(y), y.shape)
+
+# split the data into train and test 
+
+X_train , X_test , y_train, y_test  = train_test_split(
+    X,
+    y,
+    test_size=0.3,
+    random_state=42,
+    stratify=y
+
+)
+
+# identify the numerical and categorical features
+
+numeric_features = X_train.select_dtypes(
+    include=["int64", "float64"]
+).columns
+
+categorical_features = X_train.select_dtypes(
+    include=["object"]
+).columns
+
+# build the numeric and categorical pipelines
+
+numeric_pipeline = Pipeline([
+   ( 
+       'imputer',
+      SimpleImputer(strategy = "mean")
+   )
+])
+
+categorical_pipeline = Pipeline([
+    (
+        'imputer',
+        SimpleImputer(strategy = 'most_frequent')
+
+    ), 
+    (
+        'encoder',
+        OneHotEncoder(handle_unknown = 'ignore')
+    )
+])
+
+# now we combine the numerical and categorical pipeline together using ColumnTransformer
+
+
+preprocessor = ColumnTransformer([
+
+    (
+        "numeric",
+        numeric_pipeline,
+        numeric_features
+    ),
+    (
+        'categorical',
+        categorical_pipeline,
+        categorical_features
 
     )
-    
-    model = XGBClassifier(random_state = 42)
+])
+
+# now we use this preprocessor pipeline on the training data
+
+X_train_processed = preprocessor.fit_transform(X_train)
+X_test_processed = preprocessor.transform(X_test)
 
 
-    # now we will define hyperparameters
 
-    params = {
-        'n_estimators' : [100 , 200 , 300],
-        'max_depth' : [3 , 5 , 4, 6],
-        'learning_rate' : [0.1 , 0.05 , 0.1],
-        'subsample' : [0.5 , 0.8],
-        'colsample_bytree' : [0.5 , 0.8]
-  
-    }
+# to check 
 
-    cv = StratifiedKFold(
-        n_splits= 5,
-        shuffle=True,
-        random_state = 42
 
-    )
+print("\nOriginal training shape:")
+print(X_train.shape)
 
-    grid = GridSearchCV(
-        estimator=model,
-        param_grid=params,
-        cv = cv,
-        n_jobs =-1,
-        scoring = 'f1',
-        verbose=1
-    )
+print("\nProcessed training shape:")
+print(X_train_processed.shape)
 
-    grid.fit(X_train , y_train)
-    print("Best Parameters:", grid.best_params_)
-    print("Best CV Score:", grid.best_score_)
-
-    best_model = grid.best_estimator_
-    joblib.dump(best_model , "model/model_joblib")
-
-    
-    return best_model , X_test , y_test
-
+print("\nProcessed testing shape:")
+print(X_test_processed.shape)

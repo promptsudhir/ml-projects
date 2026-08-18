@@ -1,17 +1,44 @@
 import pandas as pd
 
 
-def preprocess_data() : 
-    data = pd.read_csv('data/marketing_campaign.csv' , sep='\t')
-    data = data.drop(columns = ['ID' , 'Year_Birth'])
-    data['Income'] = data['Income'].fillna(data['Income'].mean())
-   
+def preprocess_data():
 
+    # Load data
+    data = pd.read_csv(
+        "data/marketing_campaign.csv",
+        sep="\t"
+    )
 
-    object_columns = data.select_dtypes(include = 'object').columns
-    
-    # now we will one hot encode the categorical colummns
-    data = pd.get_dummies(data , columns = object_columns)
+    # Remove unnecessary columns
+    data = data.drop(
+        columns=["ID", "Year_Birth"]
+    )
 
-    return data
+    # Convert customer date
+    data["Dt_Customer"] = pd.to_datetime(
+        data["Dt_Customer"],
+        dayfirst=True
+    )
 
+    # Extract useful date features
+    data["Customer_Year"] = (
+        data["Dt_Customer"].dt.year
+    )
+
+    data["Customer_Month"] = (
+        data["Dt_Customer"].dt.month
+    )
+
+    # Remove original date column
+    data = data.drop(
+        columns=["Dt_Customer"]
+    )
+
+    # Separate features and target
+    X = data.drop(
+        columns=["Response"]
+    )
+
+    y = data["Response"]
+
+    return X, y
