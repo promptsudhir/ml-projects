@@ -42,21 +42,21 @@ The dataset contains customer information, purchasing behavior, and previous cam
 
 ## Project Structure
 
-```
 customer_personality_analysis/
-│
-├── data/
-│   └── marketing_campaign.csv
-│
-├── src/
-│   ├── preprocess.py
-│   ├── train.py
-│   └── evaluate.py
-│
-├── main.py
-├── requirements.txt
-└── README.md
-```
+│   │
+│   ├── data/
+│   │   └── marketing_campaign.csv
+│   │
+│   ├── model/
+│   │   └── model_pipeline.joblib
+│   │
+│   ├── src/
+│   │   ├── main.py
+│   │   ├── train.py
+│   │   ├── predict.py
+│   │   └── preprocess.py
+│   │
+│   └── README.md
 
 ---
 
@@ -74,6 +74,7 @@ The project follows a complete machine learning workflow:
 8. Hyperparameter Tuning
 9. Cross Validation
 10. Model Evaluation
+11. Model Deployment
 
 ---
 
@@ -84,28 +85,7 @@ The project follows a complete machine learning workflow:
 - NumPy
 - Scikit-Learn
 - XGBoost
-
----
-
-## Model Evaluation
-
-The trained model is evaluated using several classification metrics:
-
-- Accuracy
-- Precision
-- Recall
-- F1 Score
-- Cross Validation Score
-- Confusion Matrix
-
-
-
-| Metric | Score |
-|---------|--------:|
-| Accuracy | 89.5% |
-| Precision | 76.8% |
-| Recall | 43% |
-| F1 Score | 55.1% |
+- FastAPI
 
 ---
 
@@ -120,6 +100,7 @@ This project demonstrates:
 - Hyperparameter tuning
 - Cross-validation
 - Model evaluation using classification metrics
+- Deployment
 
 ---
 
@@ -127,4 +108,3 @@ This project demonstrates:
 
 **Sudhir Dhankar**
 
-Machine Learning Portfolio Project
