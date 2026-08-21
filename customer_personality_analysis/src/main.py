@@ -44,6 +44,7 @@ class Customer(BaseModel):
 
 @app.post("/predict")
 def predict(customer : Customer):
+    
     # convert the pydantic object to dictionary
     customer_data = customer.model_dump()
 

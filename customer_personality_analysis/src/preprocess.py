@@ -41,4 +41,4 @@ def preprocess_data():
 
     y = data["Response"]
 
-    return X, y
+    return X, y 
