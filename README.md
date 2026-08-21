@@ -17,7 +17,6 @@ This repository showcases practical implementations of machine learning algorith
 ml-projects/
 │
 ├── marketing-campaignModel/
-├── SalaryModel/
 └── README.md
 
 As I continue learning, this repository will grow with additional projects covering both regression and classification problems.
